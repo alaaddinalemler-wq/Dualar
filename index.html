@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manevi Vazifelerim — Kolay Dua Hatırlatıcı</title>
+  <meta name="theme-color" content="#14532d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Manevi Vazifeler" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #faf7f2;
+      color: #1c1917;
+    }
+    .arabic-text {
+      font-family: 'Amiri', 'Traditional Arabic', 'Scheherazade New', serif;
+      direction: rtl;
+      line-height: 2.25;
+    }
+    .big-btn {
+      min-height: 52px;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+  <!-- Simple, High-Contrast Header -->
+  <header class="sticky top-0 z-30 bg-[#14532d] text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Manevi Vazifelerim</h1>
+        <p id="headerDateTime" class="text-sm text-emerald-100 font-medium mt-0.5"></p>
+      </div>
+
+    </div>
+
+    <!-- 2 Large, Easy-to-Tap Navigation Tabs -->
+    <nav class="max-w-3xl mx-auto px-3 pb-3 grid grid-cols-2 gap-2.5">
+      <button data-tab="today" class="tab-btn py-3 px-2 rounded-xl text-base font-bold bg-white text-emerald-950 shadow-sm flex items-center justify-center gap-2">
+        <i data-lucide="book-open" class="w-5 h-5"></i>
+        <span>Dualar</span>
+      </button>
+      <button data-tab="reminders" class="tab-btn py-3 px-2 rounded-xl text-base font-bold bg-emerald-800/70 text-emerald-50 hover:bg-emerald-800 flex items-center justify-center gap-2">
+        <i data-lucide="alarm-clock" class="w-5 h-5"></i>
+        <span>Saatler</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+    <!-- TAB 1: DAYS & PRAYERS -->
+    <section id="tab-today" class="space-y-5">
+      <!-- INITIAL SCREEN: ONLY DAYS -->
+      <div id="dayGridView" class="space-y-4">
+        <div class="bg-white border-2 border-stone-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <h2 class="text-xl font-extrabold text-stone-900">Hangi Günün Dualarını Okuyacaksınız?</h2>
+          <p class="text-base text-stone-600 mt-1">Aşağıdan bir güne dokunun.</p>
+          <div id="dayCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-4"></div>
+        </div>
+      </div>
+
+      <!-- SELECTED DAY DUTIES (HIDDEN INITIALLY) -->
+      <div id="dayDetailView" class="hidden space-y-4">
+        <div class="bg-white border-2 border-stone-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+          <button id="backToDaysBtn" type="button" class="big-btn w-full sm:w-auto px-5 py-3 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-900 text-base font-bold inline-flex items-center justify-center gap-2">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            <span>Günlere Geri Dön</span>
+          </button>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div>
+              <h2 id="selectedDayTitle" class="text-2xl font-extrabold text-emerald-950"></h2>
+              <p id="progressText" class="text-base font-semibold text-stone-600 mt-0.5"></p>
+            </div>
+          </div>
+        </div>
+
+        <div id="dutyList" class="space-y-3.5"></div>
+
+        <!-- Simple Hatim Cüzü & Note -->
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-base font-bold text-stone-800">Haftalık Hatim Cüzüm:</span>
+            <button id="cuzMinusBtn" type="button" class="w-10 h-10 rounded-xl bg-white border border-stone-300 font-extrabold text-lg">-</button>
+            <span id="cuzNumber" class="text-lg font-extrabold text-emerald-900">22. Cüz</span>
+            <button id="cuzPlusBtn" type="button" class="w-10 h-10 rounded-xl bg-white border border-stone-300 font-extrabold text-lg">+</button>
+          </div>
+          
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SIMPLE REMINDER TIMES -->
+    <section id="tab-reminders" class="hidden space-y-5">
+      <div class="bg-white border-2 border-stone-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-stone-900">Günlük Hatırlatma Saatleri</h2>
+          <p class="text-base text-stone-600 mt-1">Uygulama açıkken belirlediğiniz saatlerde sesli uyarı verir.</p>
+        </div>
+
+        <!-- Super Simple Add Time Form -->
+        <form id="addReminderForm" class="bg-stone-50 border-2 border-stone-200 rounded-2xl p-4 space-y-3">
+          <label for="newReminderTime" class="block text-base font-bold text-stone-800">Yeni Hatırlatma Saati Seçin:</label>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="newReminderTime" type="time" required value="08:00" class="px-4 py-3 rounded-xl border-2 border-stone-300 bg-white text-xl font-extrabold text-stone-900" />
+            <input id="newReminderLabel" type="text" placeholder="Not (isteğe bağlı, örn: Sabah)" class="flex-1 px-4 py-3 rounded-xl border-2 border-stone-300 bg-white text-base" />
+            <button type="submit" class="big-btn px-6 py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-base font-bold inline-flex items-center justify-center gap-2">
+              <i data-lucide="plus" class="w-5 h-5"></i>
+              <span>Saat Ekle</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Test & Calendar Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="testAlertBtn" type="button" class="big-btn py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-base font-bold inline-flex items-center justify-center gap-2">
+            <i data-lucide="bell-ring" class="w-5 h-5"></i>
+            <span>Uyarıyı Şimdi Test Et</span>
+          </button>
+          <button id="exportIcsBtn" type="button" class="big-btn py-3 px-4 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-base font-bold inline-flex items-center justify-center gap-2">
+            <i data-lucide="calendar-plus" class="w-5 h-5"></i>
+            <span>Telefon Takvimine Ekle</span>
+          </button>
+        </div>
+
+        <!-- Reminders List -->
+        <div id="remindersList" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Large, Easy-to-Read Prayer Text Modal -->
+  <div id="prayerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/70 p-3 sm:p-4">
+    <div class="bg-[#faf7f2] border-2 border-stone-300 rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="modalBadge" class="inline-block text-xs font-extrabold uppercase px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900"></span>
+          <h3 id="modalTitle" class="text-xl font-extrabold text-stone-900 mt-1.5"></h3>
+        </div>
+        <button id="closePrayerModalBtn" type="button" class="px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-900 font-bold text-sm">
+          Kapat
+        </button>
+      </div>
+      <div id="modalBody" class="space-y-3"></div>
+      <div id="modalCounterBar" class="pt-3 border-t-2 border-stone-200 flex flex-wrap items-center justify-between gap-3"></div>
+    </div>
+  </div>
+
+  <!-- Large Alarm Modal -->
+  <div id="alarmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-emerald-950/80 p-4">
+    <div class="bg-white border-4 border-amber-400 rounded-2xl max-w-md w-full shadow-2xl p-5 space-y-4">
+      <div>
+        <div id="alarmModalTime" class="text-sm font-extrabold uppercase text-amber-700"></div>
+        <h3 id="alarmModalTitle" class="text-2xl font-extrabold text-stone-900 mt-1"></h3>
+      </div>
+      <div id="alarmModalDuties" class="bg-stone-50 border-2 border-stone-200 rounded-xl p-3.5 space-y-2 text-base text-stone-900 max-h-60 overflow-y-auto"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <button id="snoozeAlarmBtn" type="button" class="big-btn py-3 px-4 rounded-xl text-base font-bold border-2 border-stone-300 bg-stone-100 text-stone-800">
+          5 Dk Ertele
+        </button>
+        <button id="dismissAlarmBtn" type="button" class="big-btn py-3 px-4 rounded-xl text-base font-bold bg-emerald-800 text-white">
+          Dualara Git
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden bg-stone-900 text-white text-sm font-bold px-5 py-3 rounded-2xl shadow-xl text-center"></div>
+
+  <script>
+    const DAYS = [
+      { key: 'pazartesi', label: 'Pazartesi', jsDay: 1 },
+      { key: 'sali', label: 'Salı', jsDay: 2 },
+      { key: 'carsamba', label: 'Çarşamba', jsDay: 3 },
+      { key: 'persembe', label: 'Perşembe', jsDay: 4 },
+      { key: 'cuma', label: 'Cuma', jsDay: 5 },
+      { key: 'cumartesi', label: 'Cumartesi', jsDay: 6 },
+      { key: 'pazar', label: 'Pazar', jsDay: 0 }
+    ];
+
+    const PRAYER_TEXTS = {
+      yasin: {
+        title: 'Yasin-i Şerif',
+        note: 'Her gün 1 kez okunur.',
+        blocks: [{
+          label: 'Başlangıç Ayetleri',
+          arabic: 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ ۝ يٰسٓ ۝ وَالْقُرْاٰنِ الْحَكِيمِ ۝ اِنَّكَ لَمِنَ الْمُرْسَلِينَ ۝ عَلٰى صِرَاطٍ مُسْتَقِيمٍ'
+        }]
+      },
+      cunnetul_esma: {
+        title: 'Cünnet-ül Esmâ',
+        note: 'Her gün 19 defa Besmele ile okunur:',
+        blocks: [
+          { label: '19 defa Besmele ile (1)', arabic: 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ فَرْدٌ حَيٌّ قَيُّومٌ حَكَمٌ عَدْلٌ قُدُّوسٌ عَنَتِ الْوُجُوهُ لِلْحَيِّ الْقَيُّومِ' },
+          { label: '19 defa Besmele ile (2)', arabic: 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ فَرْدٌ حَيٌّ قَيُّومٌ حَكَمٌ عَدْلٌ قُدُّوسٌ نَجِّنَا مِنَ الْقَوْمِ الظَّالِمِينَ' }
+        ]
+      },
+      vallahu_galibun: {
+        title: 'Vallahü Galibün',
+        note: 'Her gün 35 adet okunur.',
+        blocks: [
+          { label: 'Okunuş', arabic: 'وَاللّٰهُ غَالِبٌ عَلٰى أَمْرِهِ' },
+          { label: 'Her yüzde', arabic: 'وَاللّٰهُ إِنَّكَ لَغَالِبٌ عَلٰى أَمْرِكَ' }
+        ]
+      },
+      ya_vahhab: {
+        title: 'Yâ Vahhâb',
+        note: 'Farz namazlardan sonra 14 adet okunur.',
+        blocks: [{ label: 'Zikir', arabic: 'يَا وَهَّابُ' }]
+      },
+      muhafaza: {
+        title: 'Bela ve Musibetlerden Muhafaza',
+        note: 'Sabah 3 defa, Akşam 3 defa okunur:',
+        blocks: [{
+          label: 'Okunuş',
+          arabic: 'بِسْمِ اللّٰهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ\nأَعُوذُ بِكَلِمَاتِ اللّٰهِ التَّامَّاتِ كُلِّهَا مِنْ شَرِّ مَا خَلَقَ'
+        }]
+      },
+      ayetulkursi: {
+        title: 'Ayetülkürsi',
+        note: 'Pazartesi günü 30 adet okunur.',
+        blocks: [{
+          label: 'Ayet-i Kerime',
+          arabic: 'اَللّٰهُ لَا إِلٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمٰوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمٰوَاتِ وَالْأَرْضَ ۖ وَلَا يَؤُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ'
+        }]
+      },
+      kelime_tevhid: {
+        title: 'Kelime-i Tevhid',
+        note: 'Salı günü 1700 adet okunur.',
+        blocks: [{ label: 'Okunuş', arabic: 'لَا إِلٰهَ إِلَّا اللّٰهُ' }]
+      },
+      salati_munciye: {
+        title: 'Salat-ı Münciye',
+        note: 'Çarşamba günü 24 adet okunur.',
+        blocks: [{
+          label: 'Salat-ı Münciye',
+          arabic: 'اَللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ وَعَلٰى آلِ سَيِّدِنَا مُحَمَّدٍ صَلَاةً تُنْجِينَا بِهَا مِنْ جَمِيعِ الْأَهْوَالِ وَالْآفَاتِ، وَتَقْضِي لَنَا بِهَا جَمِيعَ الْحَاجَاتِ، وَتُطَهِّرُنَا بِهَا مِنْ جَمِيعِ السَّيِّئَاتِ، وَتَرْفَعُنَا بِهَا عِنْدَكَ أَعْلَى الدَّرَجَاتِ، وَتُبَلِّغُنَا بِهَا أَقْصَى الْغَايَاتِ مِنْ جَمِيعِ الْخَيْرَاتِ فِي الْحَيَاةِ وَبَعْدَ الْمَمَاتِ، إِنَّكَ عَلٰى كُلِّ شَيْءٍ قَدِيرٌ'
+        }]
+      },
+      salati_nariye: {
+        title: 'Salat-ı Nariye',
+        note: 'Perşembe günü 106 adet okunur.',
+        blocks: [{
+          label: 'Salat-ı Nariye',
+          arabic: 'اَللّٰهُمَّ صَلِّ صَلَاةً كَامِلَةً وَسَلِّمْ سَلَامًا تَامًّا عَلٰى سَيِّدِنَا مُحَمَّدٍ الَّذِي تَنْحَلُّ بِهِ الْعُقَدُ وَتَنْفَرِجُ بِهِ الْكُرَبُ وَتُقْضٰى بِهِ الْحَوَائِجُ وَتُنَالُ بِهِ الرَّغَائِبُ وَحُسْنُ الْخَوَاتِمِ وَيُسْتَسْقَى الْغَمَامُ بِوَجْهِهِ الْكَرِيمِ وَعَلٰى آلِهِ وَصَحْبِهِ فِي كُلِّ لَمْحَةٍ وَنَفَسٍ بِعَدَدِ كُلِّ مَعْلُومٍ لَكَ'
+        }]
+      },
+      istigfar: {
+        title: 'İstiğfar-ı Şerif',
+        note: 'Cuma günü 500 adet okunur.',
+        blocks: [{ label: 'Okunuş', arabic: 'أَسْتَغْفِرُ اللّٰهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ' }]
+      },
+      fatir_41: {
+        title: 'Fâtır Suresi 41. Ayet',
+        note: 'Cumartesi günü 20 adet okunur.',
+        blocks: [{
+          label: 'Fâtır Suresi 41. Ayet',
+          arabic: 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ إِنَّ اللّٰهَ يُمْسِكُ السَّمٰوَاتِ وَالْأَرْضَ أَنْ تَزُولَا وَلَئِنْ زَالَتَا إِنْ أَمْسَكَهُمَا مِنْ أَحَدٍ مِنْ بَعْدِهِ إِنَّهُ كَانَ حَلِيمًا غَفُورًا'
+        }]
+      }
+    };
+
+    const DAILY_BASE_DUTIES = [
+      { id: 'yasin', title: 'Yasin-i Şerif', target: 1, unit: 'kez', prayerKey: 'yasin' },
+      { id: 'cunnetul_esma', title: 'Cünnet-ül Esmâ', target: 19, unit: 'adet', prayerKey: 'cunnetul_esma' },
+      { id: 'vallahu_galibun', title: 'Vallahü Galibün', target: 35, unit: 'adet', prayerKey: 'vallahu_galibun' },
+      { id: 'ya_vahhab', title: 'Yâ Vahhâb (Farz namazlardan sonra)', target: 14, unit: 'adet', prayerKey: 'ya_vahhab' },
+      { id: 'muhafaza', title: 'Bela ve Musibetlerden Muhafaza (Sabah-Akşam 3)', target: 6, unit: 'defa', prayerKey: 'muhafaza' }
+    ];
+
+    const DAY_SPECIFIC_DUTIES = {
+      pazartesi: [
+        { id: 'ayetulkursi', title: 'Ayetülkürsi', target: 30, unit: 'adet', prayerKey: 'ayetulkursi' },
+        { id: 'hacet_namazi', title: 'Hacet Namazı', target: 1, unit: 'vakit', prayerKey: null }
+      ],
+      sali: [
+        { id: 'kelime_tevhid', title: 'Kelime-i Tevhid', target: 1700, unit: 'adet', prayerKey: 'kelime_tevhid' },
+        { id: 'evvabin_namazi', title: 'Evvabin Namazı', target: 1, unit: 'vakit', prayerKey: null }
+      ],
+      carsamba: [
+        { id: 'salati_munciye', title: 'Salat-ı Münciye', target: 24, unit: 'adet', prayerKey: 'salati_munciye' },
+        { id: 'tesbih_namazi', title: 'Tesbih Namazı', target: 1, unit: 'vakit', prayerKey: null }
+      ],
+      persembe: [
+        { id: 'salati_nariye', title: 'Salat-ı Nariye', target: 106, unit: 'adet', prayerKey: 'salati_nariye' }
+      ],
+      cuma: [
+        { id: 'istigfar', title: 'İstiğfar-ı Şerif', target: 500, unit: 'adet', prayerKey: 'istigfar' },
+        { id: 'teheccut_namazi', title: 'Teheccüt Namazı', target: 1, unit: 'vakit', prayerKey: null }
+      ],
+      cumartesi: [
+        { id: 'fatir_41', title: 'Fâtır Suresi 41. Ayet', target: 20, unit: 'adet', prayerKey: 'fatir_41' },
+        { id: 'duha_namazi', title: 'Duha Namazı', target: 1, unit: 'vakit', prayerKey: null }
+      ],
+      pazar: []
+    };
+
+    const STORAGE_KEY = 'manevi_vazife_kolay_v2';
+
+    function getTodayDateStr() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function getTodayDayKey() {
+      const found = DAYS.find(d => d.jsDay === new Date().getDay());
+      return found ? found.key : 'pazartesi';
+    }
+
+    function defaultState() {
+      return {
+        cuz: 22,
+        soundEnabled: true,
+        progressByDate: {},
+        reminders: [
+          { id: 'rem-1', time: '07:00', label: 'Sabah Duaları', enabled: true },
+          { id: 'rem-2', time: '13:30', label: 'Öğle Duaları', enabled: true },
+          { id: 'rem-3', time: '18:30', label: 'Akşam Duaları', enabled: true },
+          { id: 'rem-4', time: '21:30', label: 'Yatsı / Yasin-i Şerif', enabled: true }
+        ],
+        lastFiredMap: {}
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    let selectedDayKey = null; // Başlangıçta sadece günler görünür
+    let snoozeTimer = null;
+
+    function getDutiesForDay(dayKey) {
+      return [...DAILY_BASE_DUTIES, ...(DAY_SPECIFIC_DUTIES[dayKey] || [])];
+    }
+
+    function getDutyState(dayKey, dutyId) {
+      const dateStr = getTodayDateStr();
+      const dayMap = (state.progressByDate[dateStr] && state.progressByDate[dateStr][dayKey]) || {};
+      return dayMap[dutyId] || { count: 0, done: false };
+    }
+
+    function setDutyState(dayKey, dutyId, count, done) {
+      const dateStr = getTodayDateStr();
+      if (!state.progressByDate[dateStr]) state.progressByDate[dateStr] = {};
+      if (!state.progressByDate[dateStr][dayKey]) state.progressByDate[dateStr][dayKey] = {};
+      state.progressByDate[dateStr][dayKey][dutyId] = { count, done };
+      saveState();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 3500);
+    }
+
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.16);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + idx * 0.16 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.16 + 0.9);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.16);
+          osc.stop(ctx.currentTime + idx * 0.16 + 0.95);
+        });
+      } catch (e) {}
+    }
+
+    function updateHeaderClock() {
+      const now = new Date();
+      const dayName = DAYS.find(d => d.jsDay === now.getDay())?.label || '';
+      const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('headerDateTime').textContent = `${dayName} • Saat ${timeStr}`;
+    }
+
+
+
+    function renderDayCardsGrid() {
+      const grid = document.getElementById('dayCardsGrid');
+      const todayKey = getTodayDayKey();
+      grid.innerHTML = DAYS.map(d => {
+        const isToday = d.key === todayKey;
+        const duties = getDutiesForDay(d.key);
+        const doneCount = duties.filter(item => getDutyState(d.key, item.id).done).length;
+        return `
+          <button type="button" data-open-day="${d.key}" class="big-btn text-left p-5 rounded-2xl border-2 transition flex items-center justify-between gap-3 ${
+            isToday
+              ? 'border-emerald-700 bg-emerald-50 hover:bg-emerald-100 shadow-sm'
+              : 'border-stone-200 bg-stone-50 hover:border-emerald-600 hover:bg-white'
+          }">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xl font-extrabold text-stone-900">${d.label}</span>
+                ${isToday ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-800 text-white">BUGÜN</span>' : ''}
+              </div>
+              <div class="text-sm font-semibold text-stone-600 mt-1">${doneCount} / ${duties.length} okundu</div>
+            </div>
+            <i data-lucide="chevron-right" class="w-6 h-6 text-emerald-800 shrink-0"></i>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-open-day]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedDayKey = btn.dataset.openDay;
+          renderTodayView();
+        });
+      });
+      lucide.createIcons();
+    }
+
+    function renderTodayView() {
+      const gridView = document.getElementById('dayGridView');
+      const detailView = document.getElementById('dayDetailView');
+      document.getElementById('cuzNumber').textContent = `${state.cuz}. Cüz`;
+
+      if (!selectedDayKey) {
+        gridView.classList.remove('hidden');
+        detailView.classList.add('hidden');
+        renderDayCardsGrid();
+        return;
+      }
+
+      gridView.classList.add('hidden');
+      detailView.classList.remove('hidden');
+
+      const dayObj = DAYS.find(d => d.key === selectedDayKey);
+      const duties = getDutiesForDay(selectedDayKey);
+      const doneCount = duties.filter(d => getDutyState(selectedDayKey, d.id).done).length;
+
+      document.getElementById('selectedDayTitle').textContent = `${dayObj.label} Duaları`;
+      document.getElementById('progressText').textContent = `${doneCount} / ${duties.length} tamamlandı`;
+
+      const listEl = document.getElementById('dutyList');
+      listEl.innerHTML = duties.map(duty => {
+        const st = getDutyState(selectedDayKey, duty.id);
+        return `
+          <div class="bg-white border-2 rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm ${st.done ? 'border-emerald-600 bg-emerald-50/40' : 'border-stone-200'}">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-stone-900">${duty.title}</h3>
+                ${duty.unit === 'vakit' ? '' : `<p class="text-base font-bold text-emerald-800 mt-0.5">${duty.target} ${duty.unit}</p>`}
+              </div>
+              <button type="button" data-toggle-done="${duty.id}" class="px-4 py-2.5 rounded-xl text-sm font-extrabold shrink-0 transition ${
+                st.done
+                  ? 'bg-emerald-700 text-white'
+                  : 'bg-stone-200 hover:bg-stone-300 text-stone-800'
+              }">
+                ${duty.unit === 'vakit' ? (st.done ? 'Kıldım ✓' : 'Kıldım') : (st.done ? 'Okundu ✓' : 'Okudum')}
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              ${duty.target > 1 ? `
+                <button type="button" data-inc="${duty.id}" class="big-btn px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-base font-extrabold">
+                  +1 Say (${st.count} / ${duty.target})
+                </button>
+              ` : ''}
+              ${duty.prayerKey ? `
+                <button type="button" data-read="${duty.id}" class="big-btn px-5 py-2.5 rounded-xl border-2 border-amber-500 bg-amber-50 hover:bg-amber-100 text-amber-950 text-base font-extrabold inline-flex items-center gap-2">
+                  <i data-lucide="book-open" class="w-5 h-5"></i>
+                  <span>Duayı Oku</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-toggle-done]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleDone;
+          const duty = duties.find(d => d.id === id);
+          const cur = getDutyState(selectedDayKey, id);
+          const nextDone = !cur.done;
+          setDutyState(selectedDayKey, id, nextDone ? duty.target : 0, nextDone);
+          renderTodayView();
+        });
+      });
+
+      listEl.querySelectorAll('[data-inc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.inc;
+          const duty = duties.find(d => d.id === id);
+          const cur = getDutyState(selectedDayKey, id);
+          const nextCount = Math.min(duty.target, cur.count + 1);
+          setDutyState(selectedDayKey, id, nextCount, nextCount >= duty.target);
+          renderTodayView();
+        });
+      });
+
+      listEl.querySelectorAll('[data-read]').forEach(btn => {
+        btn.addEventListener('click', () => openPrayerModal(btn.dataset.read));
+      });
+
+      lucide.createIcons();
+    }
+
+    function renderRemindersView() {
+      const container = document.getElementById('remindersList');
+      const sorted = [...state.reminders].sort((a, b) => a.time.localeCompare(b.time));
+      if (sorted.length === 0) {
+        container.innerHTML = '<div class="text-base text-stone-600 text-center py-6">Henüz saat eklenmedi. Yukarıdan saat ekleyebilirsiniz.</div>';
+        return;
+      }
+
+      container.innerHTML = sorted.map(rem => `
+        <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border-2 ${rem.enabled ? 'border-emerald-300 bg-emerald-50/40' : 'border-stone-200 bg-stone-50'}">
+          <div>
+            <div class="text-2xl font-extrabold text-stone-900">${rem.time}</div>
+            <div class="text-base font-semibold text-stone-700">${rem.label}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" data-toggle-rem="${rem.id}" class="px-4 py-2.5 rounded-xl text-sm font-extrabold ${
+              rem.enabled ? 'bg-emerald-700 text-white' : 'bg-stone-300 text-stone-800'
+            }">
+              ${rem.enabled ? 'Açık' : 'Kapalı'}
+            </button>
+            <button type="button" data-delete-rem="${rem.id}" class="px-3.5 py-2.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-800 text-sm font-extrabold">
+              Sil
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-toggle-rem]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.reminders.find(r => r.id === btn.dataset.toggleRem);
+          if (item) {
+            item.enabled = !item.enabled;
+            saveState();
+            renderRemindersView();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-delete-rem]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.reminders = state.reminders.filter(r => r.id !== btn.dataset.deleteRem);
+          saveState();
+          renderRemindersView();
+          showToast('Saat silindi.');
+        });
+      });
+    }
+
+    function openPrayerModal(dutyId) {
+      const duties = getDutiesForDay(selectedDayKey);
+      const duty = duties.find(d => d.id === dutyId);
+      if (!duty || !duty.prayerKey) return;
+      const data = PRAYER_TEXTS[duty.prayerKey];
+
+      document.getElementById('modalBadge').textContent = `${duty.target} ${duty.unit}`;
+      document.getElementById('modalTitle').textContent = data.title;
+      document.getElementById('modalBody').innerHTML = `
+        <p class="text-base font-semibold text-stone-700">${data.note}</p>
+        ${data.blocks.map(b => `
+          <div class="bg-white border-2 border-stone-200 rounded-2xl p-4 space-y-2">
+            <div class="text-xs font-extrabold text-amber-800 uppercase">${b.label}</div>
+            <div class="arabic-text text-2xl sm:text-3xl text-stone-900 whitespace-pre-line">${b.arabic}</div>
+          </div>
+        `).join('')}
+      `;
+
+      renderModalCounterBar(duty);
+      document.getElementById('prayerModal').classList.remove('hidden');
+      document.getElementById('prayerModal').classList.add('flex');
+    }
+
+    function renderModalCounterBar(duty) {
+      const st = getDutyState(selectedDayKey, duty.id);
+      const bar = document.getElementById('modalCounterBar');
+      bar.innerHTML = `
+        <div class="text-lg font-extrabold text-stone-900">${st.count} / ${duty.target}</div>
+        <div class="flex items-center gap-2">
+          ${duty.target > 1 ? `<button type="button" id="modalIncBtn" class="big-btn px-5 py-2.5 rounded-xl bg-emerald-800 text-white text-base font-extrabold">+1 Say</button>` : ''}
+          <button type="button" id="modalDoneBtn" class="big-btn px-5 py-2.5 rounded-xl bg-emerald-100 text-emerald-950 text-base font-extrabold">
+            ${st.done ? 'Okundu ✓' : 'Tamamla'}
+          </button>
+        </div>
+      `;
+      const incBtn = document.getElementById('modalIncBtn');
+      if (incBtn) {
+        incBtn.addEventListener('click', () => {
+          const cur = getDutyState(selectedDayKey, duty.id);
+          const nextCount = Math.min(duty.target, cur.count + 1);
+          setDutyState(selectedDayKey, duty.id, nextCount, nextCount >= duty.target);
+          renderModalCounterBar(duty);
+          renderTodayView();
+        });
+      }
+      document.getElementById('modalDoneBtn').addEventListener('click', () => {
+        const cur = getDutyState(selectedDayKey, duty.id);
+        const nextDone = !cur.done;
+        setDutyState(selectedDayKey, duty.id, nextDone ? duty.target : 0, nextDone);
+        renderModalCounterBar(duty);
+        renderTodayView();
+      });
+    }
+
+    function closePrayerModal() {
+      document.getElementById('prayerModal').classList.add('hidden');
+      document.getElementById('prayerModal').classList.remove('flex');
+    }
+
+    function triggerAlarmModal(reminder) {
+      const todayKey = getTodayDayKey();
+      const duties = getDutiesForDay(todayKey).filter(d => !getDutyState(todayKey, d.id).done);
+      document.getElementById('alarmModalTime').textContent = `Saat ${reminder.time} Hatırlatması`;
+      document.getElementById('alarmModalTitle').textContent = reminder.label;
+      document.getElementById('alarmModalDuties').innerHTML = duties.length > 0
+        ? duties.map(d => `<div class="font-bold">• ${d.title}${d.unit === 'vakit' ? '' : ` (${d.target} ${d.unit})`}</div>`).join('')
+        : '<div class="font-bold">Bugünkü tüm vazifeler okundu.</div>';
+
+      document.getElementById('alarmModal').classList.remove('hidden');
+      document.getElementById('alarmModal').classList.add('flex');
+      playChime();
+    }
+
+    function closeAlarmModal() {
+      document.getElementById('alarmModal').classList.add('hidden');
+      document.getElementById('alarmModal').classList.remove('flex');
+    }
+
+    function checkRemindersTick() {
+      const now = new Date();
+      const dateStr = getTodayDateStr();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const stamp = `${dateStr} ${hhmm}`;
+
+      state.reminders.forEach(rem => {
+        if (!rem.enabled) return;
+        if (rem.time === hhmm && state.lastFiredMap[rem.id] !== stamp) {
+          state.lastFiredMap[rem.id] = stamp;
+          saveState();
+          triggerAlarmModal(rem);
+        }
+      });
+    }
+
+
+
+    function exportRemindersToIcs() {
+      const active = state.reminders.filter(r => r.enabled);
+      if (active.length === 0) {
+        showToast('Önce açık bir saat ekleyin.');
+        return;
+      }
+      const now = new Date();
+      const datePart = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Manevi Vazifelerim//TR'];
+      active.forEach(rem => {
+        const [hh, mm] = rem.time.split(':');
+        ics.push('BEGIN:VEVENT', `UID:${rem.id}@manevivazifelerim`, `DTSTART:${datePart}T${hh}${mm}00`, 'DURATION:PT15M', 'RRULE:FREQ=DAILY', `SUMMARY:${rem.label}`, 'END:VEVENT');
+      });
+      ics.push('END:VCALENDAR');
+      const blob = new Blob([ics.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'dua-saatleri.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 15000);
+      showToast('Takvim dosyası indirildi.');
+    }
+
+
+
+    function switchTab(tabName) {
+      ['today', 'reminders'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isCur = btn.dataset.tab === tabName;
+        btn.className = isCur
+          ? 'tab-btn py-3 px-2 rounded-xl text-base font-bold bg-white text-emerald-950 shadow-sm flex items-center justify-center gap-2'
+          : 'tab-btn py-3 px-2 rounded-xl text-base font-bold bg-emerald-800/70 text-emerald-50 hover:bg-emerald-800 flex items-center justify-center gap-2';
+      });
+    }
+
+    // Event bindings
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('backToDaysBtn').addEventListener('click', () => {
+      selectedDayKey = null;
+      renderTodayView();
+    });
+
+
+
+    document.getElementById('testAlertBtn').addEventListener('click', () => {
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      triggerAlarmModal({ id: 'test', time: hhmm, label: 'Örnek Dua Hatırlatması' });
+    });
+
+    document.getElementById('cuzMinusBtn').addEventListener('click', () => {
+      state.cuz = state.cuz > 1 ? state.cuz - 1 : 30;
+      saveState();
+      document.getElementById('cuzNumber').textContent = `${state.cuz}. Cüz`;
+    });
+
+    document.getElementById('cuzPlusBtn').addEventListener('click', () => {
+      state.cuz = state.cuz < 30 ? state.cuz + 1 : 1;
+      saveState();
+      document.getElementById('cuzNumber').textContent = `${state.cuz}. Cüz`;
+    });
+
+    document.getElementById('addReminderForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const time = document.getElementById('newReminderTime').value;
+      const label = document.getElementById('newReminderLabel').value.trim() || 'Dua Vakti';
+      if (!time) return;
+      state.reminders.push({ id: 'rem-' + Date.now(), time, label, enabled: true });
+      saveState();
+      document.getElementById('newReminderLabel').value = '';
+      renderRemindersView();
+      showToast(`${time} saati eklendi.`);
+    });
+
+    document.getElementById('exportIcsBtn').addEventListener('click', exportRemindersToIcs);
+
+
+    document.getElementById('closePrayerModalBtn').addEventListener('click', closePrayerModal);
+    document.getElementById('prayerModal').addEventListener('click', e => {
+      if (e.target.id === 'prayerModal') closePrayerModal();
+    });
+
+    document.getElementById('dismissAlarmBtn').addEventListener('click', () => {
+      closeAlarmModal();
+      selectedDayKey = getTodayDayKey();
+      switchTab('today');
+      renderTodayView();
+    });
+
+    document.getElementById('snoozeAlarmBtn').addEventListener('click', () => {
+      closeAlarmModal();
+      clearTimeout(snoozeTimer);
+      snoozeTimer = setTimeout(() => {
+        const now = new Date();
+        const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        triggerAlarmModal({ id: 'snooze', time: hhmm, label: 'Ertelenen Dua Hatırlatması' });
+      }, 5 * 60 * 1000);
+      showToast('5 dakika ertelendi.');
+    });
+
+    // Init
+    updateHeaderClock();
+    renderTodayView();
+    renderRemindersView();
+    lucide.createIcons();
+
+    setInterval(() => {
+      updateHeaderClock();
+      checkRemindersTick();
+    }, 1000);
+  </script>
+</body>
+</html>
